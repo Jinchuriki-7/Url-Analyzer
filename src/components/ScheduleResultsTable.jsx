@@ -209,6 +209,7 @@ export default function ScheduleResultsTable({ domain = 'prostutibd.com', url = 
     return false;
   });
   const [copiedModalText, setCopiedModalText] = useState(false);
+  const [modalTab, setModalTab] = useState('visual'); // 'visual' | 'text'
 
   const scheduleMeta = useMemo(() => getScheduleDataForDomain(domain), [domain]);
 
@@ -837,73 +838,248 @@ export default function ScheduleResultsTable({ domain = 'prostutibd.com', url = 
 
       {/* Interactive Client Audit Summary Modal */}
       {isClientSummaryOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-xs animate-fade-in no-print">
-          <div className="bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-7 shadow-2xl border border-slate-100 flex flex-col max-h-[90vh] overflow-hidden animate-slide-up">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/65 backdrop-blur-xs animate-fade-in no-print">
+          <div className="bg-white rounded-3xl max-w-3xl w-full p-5 sm:p-7 shadow-2xl border border-slate-100 flex flex-col max-h-[92vh] overflow-hidden animate-slide-up">
+            
             {/* Modal Header */}
-            <div className="flex items-start justify-between pb-4 border-b border-slate-100">
-              <div className="space-y-1">
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-brand-50 text-brand-700 text-[11px] font-extrabold uppercase tracking-wider">
-                  <FileSpreadsheet className="w-3.5 h-3.5" />
-                  <span>ক্লায়েন্ট-রেডি অডিট সামারি</span>
+            <div className="flex items-center justify-between pb-4 border-b border-slate-100">
+              <div className="flex items-center gap-3">
+                <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-brand-600 via-brand-500 to-sky-500 flex items-center justify-center text-white shadow-md shadow-brand-500/25 shrink-0">
+                  <FileSpreadsheet className="w-5 h-5" />
                 </div>
-                <h3 className="text-lg sm:text-xl font-extrabold text-slate-900">
-                  {domain} - অডিট এক্সপোর্ট ব্রিফ
-                </h3>
-                <p className="text-xs text-slate-500">
-                  নির্বাচিত ফিল্টার: <span className="font-semibold text-slate-700">{selectedStatus.toUpperCase()}</span> ({filteredData.length}টি মডিউল অন্তর্ভুক্ত)
-                </p>
+                <div>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <h3 className="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">
+                      {domain} — ক্লায়েন্ট অডিট সামারি
+                    </h3>
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/90 text-[10px] font-bold">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                      রেডি-টু-সেন্ড
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-500 mt-0.5 flex items-center gap-2 flex-wrap">
+                    <span>অডিট তৈরির তারিখ: <strong className="text-slate-700 font-semibold">{new Date().toLocaleDateString('bn-BD', { year: 'numeric', month: 'long', day: 'numeric' })}</strong></span>
+                    <span className="text-slate-300">•</span>
+                    <span>ফিল্টার: <strong className="text-brand-700 font-semibold">{selectedStatus === 'all' ? 'সবগুলো অবস্থা' : selectedStatus.toUpperCase()}</strong> ({filteredData.length}টি মডিউল)</span>
+                  </p>
+                </div>
               </div>
 
               <button
                 type="button"
                 onClick={() => setIsClientSummaryOpen(false)}
-                className="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
+                className="w-9 h-9 rounded-xl flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-all cursor-pointer shrink-0"
                 title="বন্ধ করুন"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            {/* Quick Metrics Badge Bar */}
-            <div className="grid grid-cols-4 gap-2 my-4">
-              <div className="bg-slate-50 rounded-xl p-2.5 border border-slate-200/70 text-center">
-                <span className="block text-base sm:text-lg font-extrabold text-slate-800">{statusCounts.all}</span>
-                <span className="text-[10px] font-semibold text-slate-500 uppercase">মোট বিষয়</span>
+            {/* Quick Metrics KPI Bar */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 my-3.5">
+              <div className="bg-gradient-to-b from-slate-50 to-slate-100/60 rounded-2xl p-3 border border-slate-200/80 text-center shadow-2xs">
+                <span className="block text-xl font-extrabold text-slate-900">{statusCounts.all}</span>
+                <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">মোট কোর্স / মডিউল</span>
               </div>
-              <div className="bg-emerald-50/70 rounded-xl p-2.5 border border-emerald-200/70 text-center">
-                <span className="block text-base sm:text-lg font-extrabold text-emerald-700">{statusCounts.active}</span>
-                <span className="text-[10px] font-semibold text-emerald-600 uppercase">চলমান</span>
+              <div className="bg-gradient-to-b from-emerald-50 to-emerald-100/40 rounded-2xl p-3 border border-emerald-200/80 text-center shadow-2xs">
+                <span className="block text-xl font-extrabold text-emerald-700">{statusCounts.active}</span>
+                <span className="text-[11px] font-bold text-emerald-600 uppercase tracking-wider">চলমান ব্যাচ</span>
               </div>
-              <div className="bg-sky-50/70 rounded-xl p-2.5 border border-sky-200/70 text-center">
-                <span className="block text-base sm:text-lg font-extrabold text-sky-700">{statusCounts.in_progress}</span>
-                <span className="text-[10px] font-semibold text-sky-600 uppercase">আবেদন</span>
+              <div className="bg-gradient-to-b from-sky-50 to-sky-100/40 rounded-2xl p-3 border border-sky-200/80 text-center shadow-2xs">
+                <span className="block text-xl font-extrabold text-sky-700">{statusCounts.in_progress}</span>
+                <span className="text-[11px] font-bold text-sky-600 uppercase tracking-wider">আবেদন চলছে</span>
               </div>
-              <div className="bg-amber-50/70 rounded-xl p-2.5 border border-amber-200/70 text-center">
-                <span className="block text-base sm:text-lg font-extrabold text-amber-700">{statusCounts.upcoming}</span>
-                <span className="text-[10px] font-semibold text-amber-600 uppercase">আসন্ন</span>
+              <div className="bg-gradient-to-b from-amber-50 to-amber-100/40 rounded-2xl p-3 border border-amber-200/80 text-center shadow-2xs">
+                <span className="block text-xl font-extrabold text-amber-700">{statusCounts.upcoming}</span>
+                <span className="text-[11px] font-bold text-amber-600 uppercase tracking-wider">আসন্ন সেশন</span>
               </div>
             </div>
 
-            {/* Preformatted Summary Text Box */}
-            <div className="flex-1 overflow-y-auto rounded-2xl bg-slate-900 text-slate-100 p-4 font-mono text-xs leading-relaxed space-y-1 select-all border border-slate-800 scrollbar-thin">
-              <pre className="whitespace-pre-wrap font-sans text-xs">
-                {generateClientSummaryText()}
-              </pre>
+            {/* View Mode Switcher inside Modal */}
+            <div className="flex items-center justify-between pb-2">
+              <div className="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/80 text-xs font-bold">
+                <button
+                  type="button"
+                  onClick={() => setModalTab('visual')}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
+                    modalTab === 'visual'
+                      ? 'bg-white text-brand-700 shadow-xs'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  <FileText className="w-3.5 h-3.5" />
+                  <span>এক্সিকিউটিভ ভিজ্যুয়াল ভিউ</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setModalTab('text')}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
+                    modalTab === 'text'
+                      ? 'bg-white text-brand-700 shadow-xs'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  <Copy className="w-3.5 h-3.5" />
+                  <span>ইমেইল / মেসেজ টেক্সট</span>
+                </button>
+              </div>
+
+              <span className="text-[11px] font-medium text-slate-400 hidden sm:inline">
+                {modalTab === 'visual' ? 'প্রফেশনাল কার্ড প্রেজেন্টেশন' : '১-ক্লিক কপি টেক্সট ফরম্যাট'}
+              </span>
             </div>
 
-            {/* Modal Actions */}
-            <div className="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2.5">
-              <div className="flex items-center gap-2">
-                {/* Copy Button */}
+            {/* TAB 1: Visual Executive Brief (Professional Light Card View) */}
+            {modalTab === 'visual' && (
+              <div className="flex-1 overflow-y-auto space-y-3.5 pr-1 scrollbar-thin">
+                {/* Executive Summary Card */}
+                <div className="bg-slate-50/80 border border-slate-200/90 rounded-2xl p-4 sm:p-5 space-y-3">
+                  <div className="flex items-center justify-between border-b border-slate-200/70 pb-3">
+                    <div className="flex items-center gap-2">
+                      <span className="w-2.5 h-2.5 rounded-full bg-brand-500" />
+                      <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wider">
+                        প্রজেক্ট সারসংক্ষেপ ও অগ্রগতি বিবরণী
+                      </h4>
+                    </div>
+                    <span className="text-xs font-semibold text-brand-600 bg-brand-50 px-2.5 py-0.5 rounded-md border border-brand-200">
+                      ভেরিফাইড অডিট
+                    </span>
+                  </div>
+
+                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                    এই প্রতিবেদনে <strong className="text-slate-900">{domain}</strong> প্ল্যাটফর্মের বিষয়ভিত্তিক কোর্স, বর্তমান অপারেশনাল অবস্থা ও আবেদনের চূড়ান্ত সময়সীমা সংকলিত হয়েছে। ক্লায়েন্ট প্রেজেন্টেশন ও সিদ্ধান্ত গ্রহণের সুবিধার্থে সকল মডিউল অগ্রাধিকার ও স্ট্যাটাস অনুযায়ী বিন্যস্ত।
+                  </p>
+
+                  {/* Progress Ratio Bar */}
+                  <div className="pt-1">
+                    <div className="flex items-center justify-between text-[11px] font-semibold text-slate-500 mb-1.5">
+                      <span>স্ট্যাটাস অগ্রগতি অনুপাত</span>
+                      <span>সক্রিয় হার: {Math.round(((statusCounts.active + statusCounts.in_progress) / statusCounts.all) * 100)}%</span>
+                    </div>
+                    <div className="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden flex">
+                      <div 
+                        style={{ width: `${(statusCounts.active / statusCounts.all) * 100}%` }} 
+                        className="bg-emerald-500 h-full transition-all" 
+                        title={`চলমান: ${statusCounts.active}`}
+                      />
+                      <div 
+                        style={{ width: `${(statusCounts.in_progress / statusCounts.all) * 100}%` }} 
+                        className="bg-sky-500 h-full transition-all" 
+                        title={`আবেদন চলছে: ${statusCounts.in_progress}`}
+                      />
+                      <div 
+                        style={{ width: `${(statusCounts.upcoming / statusCounts.all) * 100}%` }} 
+                        className="bg-amber-400 h-full transition-all" 
+                        title={`আসন্ন: ${statusCounts.upcoming}`}
+                      />
+                      <div 
+                        style={{ width: `${(statusCounts.completed / statusCounts.all) * 100}%` }} 
+                        className="bg-slate-400 h-full transition-all" 
+                        title={`সম্পন্ন: ${statusCounts.completed}`}
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Modules Schedule List */}
+                <div className="space-y-2.5">
+                  <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5 px-1">
+                    <BookOpen className="w-3.5 h-3.5 text-brand-600" />
+                    <span>মডিউলভিত্তিক শিডিউল ও ডেডলাইন ({filteredData.length}টি)</span>
+                  </h4>
+
+                  <div className="divide-y divide-slate-100 rounded-2xl border border-slate-200/90 bg-white overflow-hidden shadow-2xs">
+                    {filteredData.map((item, idx) => (
+                      <div key={item.id} className="p-3.5 sm:p-4 hover:bg-slate-50/70 transition-colors space-y-2">
+                        <div className="flex items-start justify-between gap-3 flex-wrap">
+                          <div className="space-y-0.5 flex-1">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <span className="text-[11px] font-bold text-slate-400 font-mono">#{idx + 1}</span>
+                              <h5 className="text-sm font-bold text-slate-900 leading-snug">
+                                {item.subject}
+                              </h5>
+                            </div>
+                            <div className="flex items-center gap-2 pt-0.5">
+                              <span className="text-[10px] font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">
+                                {item.category}
+                              </span>
+                              <span className="text-[10px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
+                                প্রায়োরিটি: {item.priority}
+                              </span>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center gap-2 shrink-0">
+                            {getStatusBadge(item.statusKey, item.status)}
+                          </div>
+                        </div>
+
+                        {item.summary && (
+                          <p className="text-xs text-slate-600 leading-relaxed bg-slate-50/70 rounded-xl p-2.5 border border-slate-100">
+                            {item.summary}
+                          </p>
+                        )}
+
+                        <div className="flex items-center justify-between text-xs pt-1 text-slate-500">
+                          <span className="flex items-center gap-1.5">
+                            <Calendar className="w-3.5 h-3.5 text-slate-400" />
+                            <span>আবেদনের শেষ তারিখ: <strong className="text-slate-800">{item.deadline}</strong></span>
+                          </span>
+                          <span className="text-[11px] font-semibold text-brand-700 bg-brand-50 px-2.5 py-0.5 rounded-full border border-brand-200">
+                            {item.daysRemaining}
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Recommendations Card */}
+                <div className="bg-gradient-to-r from-brand-50/60 via-sky-50/40 to-slate-50 border border-brand-200/80 rounded-2xl p-4 space-y-2">
+                  <h4 className="text-xs font-bold text-brand-900 uppercase tracking-wider flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-brand-600" />
+                    <span>ক্লায়েন্ট রেকমেন্ডেশন ও অ্যাকশন গাইডলাইন</span>
+                  </h4>
+                  <ul className="space-y-1 text-xs text-slate-700 pl-4 list-disc">
+                    <li>"চলমান" ও "আবেদন চলছে" বিষয়ের শেষ সময়সীমার পূর্বে আবেদন ও প্রস্তুতি যাচাই সম্পন্ন করুন।</li>
+                    <li>আসন্ন ব্যাচের রেজিস্ট্রেশন ও আসন নিশ্চিত করতে অফিসিয়াল চ্যানেলে যোগাযোগ বজায় রাখুন।</li>
+                    <li>যেকোনো প্রয়োজনে সংশ্লিষ্ট হেল্পডেস্কে সরাসরি যোগাযোগ করার পরামর্শ দেওয়া হলো।</li>
+                  </ul>
+                </div>
+              </div>
+            )}
+
+            {/* TAB 2: Text Brief / Email Format */}
+            {modalTab === 'text' && (
+              <div className="flex-1 overflow-y-auto rounded-2xl bg-slate-900 text-slate-100 p-4 font-mono text-xs leading-relaxed space-y-1 select-all border border-slate-800 scrollbar-thin">
+                <div className="flex items-center justify-between pb-2 border-b border-slate-800 mb-2">
+                  <span className="text-[11px] text-slate-400">ইমেইল বা মেসেজে পাঠানোর উপযোগী টেক্সট ফরম্যাট</span>
+                  <span className="text-[10px] bg-slate-800 px-2 py-0.5 rounded text-sky-300">Markdown Format</span>
+                </div>
+                <pre className="whitespace-pre-wrap font-sans text-xs">
+                  {generateClientSummaryText()}
+                </pre>
+              </div>
+            )}
+
+            {/* Modal Actions Footer */}
+            <div className="mt-4 pt-3.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+              <div className="text-[11px] text-slate-500 font-medium hidden sm:flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                <span>ক্লায়েন্ট বা স্টেকহোল্ডারদের জন্য শতভাগ রেডিমেড রিপোর্ট</span>
+              </div>
+
+              <div className="flex items-center gap-2 flex-wrap w-full sm:w-auto justify-end">
+                {/* 1-Click Copy Button */}
                 <button
                   type="button"
                   onClick={handleCopyModalText}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-brand-600 hover:bg-brand-700 text-white shadow-sm transition-all cursor-pointer"
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-brand-600 via-brand-500 to-sky-600 hover:from-brand-700 hover:to-sky-700 text-white shadow-md shadow-brand-500/25 active:scale-98 transition-all cursor-pointer flex-1 sm:flex-none"
                 >
                   {copiedModalText ? (
                     <>
-                      <Check className="w-4 h-4 text-emerald-200" />
-                      <span>কপি সম্পন্ন!</span>
+                      <Check className="w-4 h-4 text-white" />
+                      <span>কপি সম্পন্ন হয়েছে!</span>
                     </>
                   ) : (
                     <>
@@ -911,6 +1087,17 @@ export default function ScheduleResultsTable({ domain = 'prostutibd.com', url = 
                       <span>ক্লিপবোর্ডে কপি করুন</span>
                     </>
                   )}
+                </button>
+
+                {/* Print Button */}
+                <button
+                  type="button"
+                  onClick={handlePrintAuditReport}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 shadow-2xs transition-all cursor-pointer"
+                  title="প্রিন্ট করুন বা PDF হিসেবে সংরক্ষণ করুন"
+                >
+                  <Printer className="w-4 h-4 text-slate-500" />
+                  <span>প্রিন্ট / PDF</span>
                 </button>
 
                 {/* Download Text File */}
@@ -921,32 +1108,20 @@ export default function ScheduleResultsTable({ domain = 'prostutibd.com', url = 
                   title="টেক্সট ফাইল (.txt) আকারে ডাউনলোড করুন"
                 >
                   <Download className="w-4 h-4 text-slate-500" />
-                  <span className="hidden sm:inline">ফাইল ডাউনলোড (.txt)</span>
-                </button>
-              </div>
-
-              <div className="flex items-center gap-2">
-                {/* Print Button */}
-                <button
-                  type="button"
-                  onClick={handlePrintAuditReport}
-                  className="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 shadow-2xs transition-all cursor-pointer"
-                  title="প্রিন্ট করুন বা PDF হিসেবে সংরক্ষণ করুন"
-                >
-                  <Printer className="w-4 h-4 text-slate-500" />
-                  <span>প্রিন্ট অডিট</span>
+                  <span>ডাউনলোড (.txt)</span>
                 </button>
 
                 {/* Close Button */}
                 <button
                   type="button"
                   onClick={() => setIsClientSummaryOpen(false)}
-                  className="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-all cursor-pointer"
+                  className="px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-all cursor-pointer"
                 >
                   বন্ধ করুন
                 </button>
               </div>
             </div>
+
           </div>
         </div>
       )}
