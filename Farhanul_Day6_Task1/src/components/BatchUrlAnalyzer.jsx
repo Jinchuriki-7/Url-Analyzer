@@ -120,14 +120,15 @@ export default function BatchUrlAnalyzer({ onOpenSingleReport }) {
         );
       } else {
         const analysis = generateAnalysisForUrl(check.normalized);
+        const ttfbMetric = analysis.performance?.metrics?.find((m) => m.name.includes('TTFB'));
         setBatchResults((prev) =>
           prev.map((item, idx) =>
             idx === i
               ? {
                   ...item,
                   status: 'success',
-                  score: analysis.seoScore,
-                  loadTime: analysis.performance?.ttfb || '310ms',
+                  score: typeof analysis.seoScore === 'object' ? analysis.seoScore.overall : (analysis.seoScore || 85),
+                  loadTime: ttfbMetric?.value || analysis.status?.responseTime || '310ms',
                   data: analysis
                 }
               : item
