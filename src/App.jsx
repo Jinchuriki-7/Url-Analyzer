@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import Header from './components/Header';
 import UrlInputBar from './components/UrlInputBar';
+import BatchUrlAnalyzer from './components/BatchUrlAnalyzer';
 import ProgressBar from './components/ProgressBar';
 import ErrorStateCard from './components/ErrorStateCard';
 import ScheduleResultsTable from './components/ScheduleResultsTable';
@@ -88,6 +89,7 @@ export default function App() {
   });
 
   const [isExportOpen, setIsExportOpen] = useState(false);
+  const [inputMode, setInputMode] = useState(() => (initialParam === 'batch' ? 'batch' : 'single'));
 
   // References for scrolling to tabs
   const resultsRef = useRef(null);
@@ -249,17 +251,60 @@ export default function App() {
           </p>
         </div>
 
-        {/* URL Input Form Component */}
-        <div className="max-w-4xl mx-auto">
-          <UrlInputBar
-            url={url}
-            setUrl={setUrl}
-            onAnalyze={() => handleStartAnalysis(url)}
-            isLoading={isLoading}
-            validationError={validationError}
-            setValidationError={setValidationError}
-            onTriggerState={handleTriggerState}
-          />
+        {/* URL Input Form Component with Single / Batch Mode Toggle */}
+        <div className="max-w-4xl mx-auto space-y-3">
+          <div className="flex justify-center">
+            <div className="inline-flex p-1 rounded-xl bg-slate-200/75 border border-slate-200 shadow-2xs">
+              <button
+                type="button"
+                onClick={() => setInputMode('single')}
+                className={`px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                  inputMode === 'single'
+                    ? 'bg-white text-brand-700 shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                Single URL Audit
+              </button>
+              <button
+                type="button"
+                onClick={() => setInputMode('batch')}
+                className={`px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                  inputMode === 'batch'
+                    ? 'bg-white text-brand-700 shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                ব্যাচ URL অডিট (৫টি URL)
+              </button>
+            </div>
+          </div>
+
+          {inputMode === 'single' ? (
+            <UrlInputBar
+              url={url}
+              setUrl={setUrl}
+              onAnalyze={() => handleStartAnalysis(url)}
+              isLoading={isLoading}
+              validationError={validationError}
+              setValidationError={setValidationError}
+              onTriggerState={handleTriggerState}
+            />
+          ) : (
+            <BatchUrlAnalyzer
+              onOpenSingleReport={(targetUrl, data) => {
+                setUrl(targetUrl);
+                setAnalysisData(data);
+                setAnalysisError(null);
+                setValidationError('');
+                setActiveTab('schedule');
+                setInputMode('single');
+                setTimeout(() => {
+                  resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }, 100);
+              }}
+            />
+          )}
         </div>
 
         {/* State 1: Active Analysis Progress Bar (Loading State / লোডিং অবস্থা) */}
