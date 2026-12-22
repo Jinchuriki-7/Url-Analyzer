@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import Header from './components/Header';
 import UrlInputBar from './components/UrlInputBar';
 import BatchUrlAnalyzer from './components/BatchUrlAnalyzer';
+import ClientPortal from './components/ClientPortal';
 import ProgressBar from './components/ProgressBar';
 import ErrorStateCard from './components/ErrorStateCard';
 import ScheduleResultsTable from './components/ScheduleResultsTable';
@@ -89,7 +90,11 @@ export default function App() {
   });
 
   const [isExportOpen, setIsExportOpen] = useState(false);
-  const [inputMode, setInputMode] = useState(() => (initialParam === 'batch' ? 'batch' : 'single'));
+  const [inputMode, setInputMode] = useState(() => {
+    if (initialParam === 'batch') return 'batch';
+    if (initialParam === 'portal') return 'portal';
+    return 'single';
+  });
 
   // References for scrolling to tabs
   const resultsRef = useRef(null);
@@ -277,10 +282,21 @@ export default function App() {
               >
                 ব্যাচ URL অডিট (৫টি URL)
               </button>
+              <button
+                type="button"
+                onClick={() => setInputMode('portal')}
+                className={`px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                  inputMode === 'portal'
+                    ? 'bg-white text-brand-700 shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                ক্লায়েন্ট পোর্টাল
+              </button>
             </div>
           </div>
 
-          {inputMode === 'single' ? (
+          {inputMode === 'single' && (
             <UrlInputBar
               url={url}
               setUrl={setUrl}
@@ -290,7 +306,8 @@ export default function App() {
               setValidationError={setValidationError}
               onTriggerState={handleTriggerState}
             />
-          ) : (
+          )}
+          {inputMode === 'batch' && (
             <BatchUrlAnalyzer
               onOpenSingleReport={(targetUrl, data) => {
                 setUrl(targetUrl);
@@ -303,6 +320,12 @@ export default function App() {
                   resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                 }, 100);
               }}
+            />
+          )}
+          {inputMode === 'portal' && (
+            <ClientPortal
+              initialLoggedIn={getInitialParam('view') === 'dashboard'}
+              onBackToAnalyzer={() => setInputMode('single')}
             />
           )}
         </div>
