@@ -12,7 +12,11 @@ import {
   ShieldCheck,
   Calendar,
   Layers,
-  ExternalLink
+  ExternalLink,
+  Download,
+  MessageSquare,
+  Send,
+  Check
 } from 'lucide-react';
 
 const MILESTONES = [
@@ -56,6 +60,32 @@ export default function ClientPortal({ initialLoggedIn = false, onBackToAnalyzer
   const [accessCode, setAccessCode] = useState('PRST-2026-VIP');
   const [loginError, setLoginError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [downloadedId, setDownloadedId] = useState(null);
+  const [commentInputs, setCommentInputs] = useState({});
+  const [commentsByMilestone, setCommentsByMilestone] = useState({
+    M1: [{ text: 'খুবই পরিচ্ছন্ন রিপোর্ট, সবগুলো পয়েন্ট স্পষ্ট।', time: 'আজ, ২:১৫ PM' }],
+    M3: [{ text: 'ব্যাচ প্রগ্রেস বারটি দারুণ কাজ করছে।', time: 'আজ, ৪:৩০ PM' }]
+  });
+
+  const handleDownloadPdf = (milestone) => {
+    setDownloadedId(milestone.id);
+    setTimeout(() => setDownloadedId(null), 1800);
+    window.print();
+  };
+
+  const handleAddComment = (milestoneId, e) => {
+    e.preventDefault();
+    const text = (commentInputs[milestoneId] || '').trim();
+    if (!text) return;
+    setCommentsByMilestone((prev) => ({
+      ...prev,
+      [milestoneId]: [
+        ...(prev[milestoneId] || []),
+        { text, time: 'এইমাত্র' }
+      ]
+    }));
+    setCommentInputs((prev) => ({ ...prev, [milestoneId]: '' }));
+  };
 
   const handleLogin = (e) => {
     e.preventDefault();
@@ -278,6 +308,63 @@ export default function ClientPortal({ initialLoggedIn = false, onBackToAnalyzer
                     <span>{d}</span>
                   </div>
                 ))}
+              </div>
+
+              {/* Action: Download PDF */}
+              <div className="pt-2">
+                <button
+                  type="button"
+                  onClick={() => handleDownloadPdf(m)}
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-brand-50 hover:bg-brand-100 text-brand-700 border border-brand-200 transition-colors cursor-pointer"
+                >
+                  {downloadedId === m.id ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 text-emerald-600" />
+                      <span>PDF প্রস্তুত!</span>
+                    </>
+                  ) : (
+                    <>
+                      <Download className="w-3.5 h-3.5" />
+                      <span>ডাউনলোড PDF</span>
+                    </>
+                  )}
+                </button>
+              </div>
+
+              {/* Feedback / Comment Section */}
+              <div className="pt-2 border-t border-slate-100 space-y-2">
+                <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-600">
+                  <MessageSquare className="w-3.5 h-3.5 text-brand-600" />
+                  <span>ক্লায়েন্ট ফিডব্যাক ({(commentsByMilestone[m.id] || []).length})</span>
+                </div>
+
+                {(commentsByMilestone[m.id] || []).length > 0 && (
+                  <div className="space-y-1.5 max-h-24 overflow-y-auto pr-1">
+                    {(commentsByMilestone[m.id] || []).map((c, idx) => (
+                      <div key={idx} className="text-[11px] bg-slate-50 border border-slate-200/80 rounded-lg px-2.5 py-1.5 flex items-start justify-between gap-2">
+                        <span className="text-slate-700">{c.text}</span>
+                        <span className="text-[10px] text-slate-400 shrink-0">{c.time}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                <form onSubmit={(e) => handleAddComment(m.id, e)} className="flex items-center gap-1.5">
+                  <input
+                    type="text"
+                    value={commentInputs[m.id] || ''}
+                    onChange={(e) => setCommentInputs((prev) => ({ ...prev, [m.id]: e.target.value }))}
+                    placeholder="মতামত লিখুন..."
+                    className="flex-1 px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15 outline-none transition-all"
+                  />
+                  <button
+                    type="submit"
+                    className="inline-flex items-center justify-center p-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white transition-colors cursor-pointer shrink-0"
+                    title="মতামত পাঠান"
+                  >
+                    <Send className="w-3.5 h-3.5" />
+                  </button>
+                </form>
               </div>
             </div>
 
