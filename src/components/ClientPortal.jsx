@@ -16,7 +16,9 @@ import {
   Download,
   MessageSquare,
   Send,
-  Check
+  Check,
+  Bell,
+  Activity
 } from 'lucide-react';
 
 const MILESTONES = [
@@ -66,6 +68,24 @@ export default function ClientPortal({ initialLoggedIn = false, onBackToAnalyzer
     M1: [{ text: 'খুবই পরিচ্ছন্ন রিপোর্ট, সবগুলো পয়েন্ট স্পষ্ট।', time: 'আজ, ২:১৫ PM' }],
     M3: [{ text: 'ব্যাচ প্রগ্রেস বারটি দারুণ কাজ করছে।', time: 'আজ, ৪:৩০ PM' }]
   });
+  const [isNotifOpen, setIsNotifOpen] = useState(false);
+  const [notifications, setNotifications] = useState([
+    { id: 1, title: 'M3 ব্যাচ অডিট রিপোর্ট আপলোড হয়েছে', time: '১০ মিনিট আগে', unread: true },
+    { id: 2, title: 'ক্লায়েন্ট ফিডব্যাক যুক্ত হয়েছে (M1)', time: '১ ঘণ্টা আগে', unread: true },
+    { id: 3, title: 'M2 ডেলিভারেবলস অনুমোদিত হয়েছে', time: 'গতকাল', unread: false }
+  ]);
+
+  const unreadCount = notifications.filter((n) => n.unread).length;
+  const markAllRead = () => {
+    setNotifications((prev) => prev.map((n) => ({ ...n, unread: false })));
+  };
+
+  const recentUpdates = [
+    { id: 1, title: 'M3_Batch_Audit_Report.pdf আপলোড করা হয়েছে', actor: 'সিস্টেম অটোমেশন', time: '১০ মিনিট আগে', type: 'file' },
+    { id: 2, title: 'ক্লায়েন্ট M1 রিপোর্টে নতুন মতামত দিয়েছেন', actor: 'Farhanul (Client)', time: '১ ঘণ্টা আগে', type: 'comment' },
+    { id: 3, title: 'M2 অটোমেশন ড্যাশবোর্ড ১০০% সম্পন্ন হয়েছে', actor: 'ডেভেলপমেন্ট টিম', time: 'গতকাল, ৫:২০ PM', type: 'milestone' },
+    { id: 4, title: 'SSL ও সার্ভার হেলথ অডিট ফাইল সংযুক্ত হয়েছে', actor: 'সিস্টেম অটোমেশন', time: '২ দিন আগে', type: 'file' }
+  ];
 
   const handleDownloadPdf = (milestone) => {
     setDownloadedId(milestone.id);
@@ -210,7 +230,54 @@ export default function ClientPortal({ initialLoggedIn = false, onBackToAnalyzer
             </h2>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 relative">
+            {/* Notification Bell Dropdown */}
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setIsNotifOpen((prev) => !prev)}
+                className="relative p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors cursor-pointer"
+                title="নোটিফিকেশন"
+              >
+                <Bell className="w-4 h-4" />
+                {unreadCount > 0 && (
+                  <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center">
+                    {unreadCount}
+                  </span>
+                )}
+              </button>
+
+              {isNotifOpen && (
+                <div className="absolute right-0 mt-2 w-72 sm:w-80 bg-white rounded-2xl shadow-xl border border-slate-200 z-30 p-3 space-y-2">
+                  <div className="flex items-center justify-between pb-2 border-b border-slate-100">
+                    <span className="text-xs font-extrabold text-slate-800">নোটিফিকেশন ({unreadCount} নতুন)</span>
+                    {unreadCount > 0 && (
+                      <button
+                        type="button"
+                        onClick={markAllRead}
+                        className="text-[11px] font-bold text-brand-600 hover:text-brand-700 cursor-pointer"
+                      >
+                        সব পঠিত করুন
+                      </button>
+                    )}
+                  </div>
+                  <div className="space-y-1.5 max-h-56 overflow-y-auto">
+                    {notifications.map((n) => (
+                      <div
+                        key={n.id}
+                        className={`p-2 rounded-xl text-xs border ${
+                          n.unread ? 'bg-brand-50/60 border-brand-200/80' : 'bg-slate-50 border-slate-100'
+                        }`}
+                      >
+                        <div className="font-semibold text-slate-800">{n.title}</div>
+                        <div className="text-[10px] text-slate-500 mt-0.5">{n.time}</div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
             {onBackToAnalyzer && (
               <button
                 type="button"
@@ -246,6 +313,44 @@ export default function ClientPortal({ initialLoggedIn = false, onBackToAnalyzer
               style={{ width: '76%' }}
             />
           </div>
+        </div>
+      </div>
+
+      {/* Recent Updates & File Activity Timeline */}
+      <div className="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-sm">
+        <div className="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
+          <div className="flex items-center gap-2">
+            <Activity className="w-4 h-4 text-brand-600" />
+            <h3 className="text-sm sm:text-base font-extrabold text-slate-900">
+              Recent Updates &amp; ফাইল অ্যাক্টিভিটি
+            </h3>
+          </div>
+          <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">
+            লাইভ টাইমলাইন
+          </span>
+        </div>
+
+        <div className="relative pl-5 space-y-4 before:content-[''] before:absolute before:left-1.5 before:top-1.5 before:bottom-1.5 before:w-0.5 before:bg-slate-200">
+          {recentUpdates.map((item) => (
+            <div key={item.id} className="relative">
+              <span
+                className={`absolute -left-[19px] top-1.5 w-2.5 h-2.5 rounded-full ring-4 ring-white ${
+                  item.type === 'file'
+                    ? 'bg-sky-500'
+                    : item.type === 'comment'
+                    ? 'bg-amber-500'
+                    : 'bg-emerald-500'
+                }`}
+              />
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 bg-slate-50/70 border border-slate-100 rounded-xl px-3.5 py-2.5">
+                <div>
+                  <div className="text-xs sm:text-sm font-bold text-slate-800">{item.title}</div>
+                  <div className="text-[11px] text-slate-500">আপডেট: {item.actor}</div>
+                </div>
+                <span className="text-[11px] font-semibold text-slate-400 shrink-0">{item.time}</span>
+              </div>
+            </div>
+          ))}
         </div>
       </div>
 
