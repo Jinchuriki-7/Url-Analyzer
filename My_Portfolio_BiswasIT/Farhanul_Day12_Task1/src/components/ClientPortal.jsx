@@ -248,7 +248,7 @@ export default function ClientPortal({ initialLoggedIn = false, onBackToAnalyzer
               </button>
 
               {isNotifOpen && (
-                <div className="absolute right-0 mt-2 w-72 sm:w-80 bg-white rounded-2xl shadow-xl border border-slate-200 z-30 p-3 space-y-2">
+                <div className="absolute left-0 sm:left-auto sm:right-0 mt-2 w-72 sm:w-80 bg-white rounded-2xl shadow-xl border border-slate-200 z-30 p-3 space-y-2">
                   <div className="flex items-center justify-between pb-2 border-b border-slate-100">
                     <span className="text-xs font-extrabold text-slate-800">নোটিফিকেশন ({unreadCount} নতুন)</span>
                     {unreadCount > 0 && (
